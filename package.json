@@ -1,0 +1,12 @@
+{
+    "name": "saibae-chatbot",
+    "version": "1.0.0",
+    "description": "Python-based AI Chatbot",
+    "scripts": {
+        "dev": "venv\\Scripts\\python.exe main.py",
+        "start": "venv\\Scripts\\python.exe main.py",
+        "build": "echo \"This is a Python project, no build required.\""
+    },
+    "author": "Saibae",
+    "license": "ISC"
+}

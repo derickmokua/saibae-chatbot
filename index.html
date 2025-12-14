@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saibae - AI Girlfriend</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+
+<body class="bg-[#F8F9FA]">
+
+    <!-- Outer Container -->
+    <div class="h-screen w-full bg-[#F8F9FA] flex flex-col font-sans text-slate-800">
+
+        <!-- Header - Fixed Height -->
+        <div
+            class="flex-none px-6 py-4 flex items-center justify-between bg-white/80 backdrop-blur-md border-b border-slate-200/50 z-10 shadow-sm">
+            <div class="flex items-center gap-4">
+                <!-- Avatar -->
+                <div class="relative">
+                    <div class="w-12 h-12 rounded-full border-2 border-white shadow-sm overflow-hidden">
+                        <img src="static/saibae_profile.jpg" class="w-full h-full object-cover">
+                    </div>
+                    <!-- Online Indicator -->
+                    <div
+                        class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-[#4ADE80] border-2 border-[#F8F9FA] rounded-full">
+                    </div>
+                </div>
+
+                <!-- Name & Status -->
+                <div>
+                    <h1 class="text-lg font-bold flex items-center gap-1 text-slate-800 leading-tight">
+                        Saibae <span class="text-pink-400 text-sm">♥</span>
+                    </h1>
+                    <div class="flex items-center gap-1.5">
+                        <div class="w-1.5 h-1.5 rounded-full bg-[#4ADE80]"></div>
+                        <span class="text-xs text-slate-500 font-medium">Online</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-2">
+                <button id="outfit-btn"
+                    class="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 active:bg-slate-100 rounded-full text-sm font-medium text-slate-700 shadow-sm border border-slate-200 transition-all cursor-pointer">
+                    <i data-lucide="shirt" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Outfit</span>
+                </button>
+                <button id="voice-btn"
+                    class="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 active:bg-slate-100 rounded-full text-sm font-medium text-slate-700 shadow-sm border border-slate-200 transition-all cursor-pointer">
+                    <i id="voice-icon" data-lucide="mic" class="w-4 h-4"></i>
+                    <span id="voice-text" class="hidden sm:inline">Voice</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat Area - Flexible Height with Scroll -->
+        <div id="chat-container" class="flex-1 overflow-y-auto px-4 py-6 space-y-6 scrollbar-hide bg-[#F8F9FA]">
+            <div id="messages-list" class="max-w-4xl mx-auto space-y-6">
+                <!-- Messages will be injected here -->
+            </div>
+            <!-- Typing Indicator -->
+            <div id="typing-indicator" class="hidden max-w-4xl mx-auto flex w-full justify-start">
+                <div class="flex max-w-[85%] items-end gap-3 flex-row">
+                    <div class="w-8 h-8 rounded-full border border-white shadow-sm mb-1 overflow-hidden flex-shrink-0">
+                        <img src="static/saibae_profile.jpg" class="w-full h-full object-cover">
+                    </div>
+                    <div
+                        class="px-5 py-3 rounded-2xl shadow-sm bg-white text-slate-800 rounded-bl-none border border-slate-100">
+                        <div class="flex gap-1.5">
+                            <span class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"></span>
+                            <span class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"
+                                style="animation-delay: 0.2s"></span>
+                            <span class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"
+                                style="animation-delay: 0.4s"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="scroll-anchor"></div>
+        </div>
+
+        <!-- Input Area - Fixed Height -->
+        <div class="flex-none p-5 pb-6 bg-white border-t border-slate-200/50 z-20">
+            <div class="max-w-4xl mx-auto relative flex items-center">
+                <!-- Attachment Icon (Mock for now, or hook to file input if desired) -->
+                <button id="upload-trigger"
+                    class="absolute left-4 text-slate-400 hover:text-slate-600 active:text-slate-900 transition-colors p-1">
+                    <i data-lucide="paperclip" class="w-5 h-5 transform -rotate-45"></i>
+                </button>
+                <input type="file" id="image-input" class="hidden" accept="image/*">
+
+                <input type="text" id="message-input" placeholder="Message Saibae..."
+                    class="w-full bg-[#F0F2F5] hover:bg-[#EBEBEB] focus:bg-white border border-transparent focus:border-slate-300 transition-all rounded-full py-4 pl-12 pr-12 text-base text-slate-700 placeholder-slate-500 outline-none shadow-inner" />
+
+                <!-- Send Icon -->
+                <button id="send-btn"
+                    class="absolute right-4 text-slate-500 hover:text-slate-800 active:scale-95 transition-all p-1">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="outfit-modal"
+        class="fixed inset-0 flex items-center justify-center p-4 opacity-0 pointer-events-none z-50 bg-black/30 backdrop-blur-sm transition-all duration-300">
+        <div
+            class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 w-full max-w-lg transform scale-95 transition-transform duration-300">
+            <h2 class="text-2xl font-bold mb-2 text-slate-800 flex items-center gap-2">✨ Personal Stylist</h2>
+            <p class="text-slate-500 mb-6 text-sm">Let's craft your look for the day.</p>
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">City</label>
+                    <input type="text" id="city-input" value="Nairobi"
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 text-slate-700 transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Occasion</label>
+                    <input type="text" id="occasion-input" value="Friday evening out"
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 text-slate-700 transition-all">
+                </div>
+            </div>
+            <div class="mt-8 flex justify-end space-x-3">
+                <button id="cancel-btn"
+                    class="px-5 py-2.5 text-slate-500 font-medium hover:bg-slate-50 rounded-xl transition-colors">Cancel</button>
+                <button id="get-outfit-btn"
+                    class="px-5 py-2.5 bg-slate-900 text-white font-medium rounded-xl hover:bg-slate-800 shadow-lg hover:shadow-xl transition-all flex items-center gap-2">
+                    <span>Style Me</span>
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast"
+        class="fixed bottom-6 right-6 bg-slate-800 text-white py-3 px-5 rounded-xl shadow-2xl opacity-0 pointer-events-none transform translate-y-4 transition-all duration-300 z-50 flex items-center gap-3">
+        <i data-lucide="info" class="w-5 h-5 text-emerald-400"></i>
+        <p class="font-semibold text-sm" id="toast-message">Notification</p>
+    </div>
+
+    <!-- Script to handle logic -->
+    <script>
+        // --- State ---
+        let messages = [
+            {
+                id: 1,
+                sender: 'bot',
+                text: "Hey babe! 💕 I'm Saibae, your AI girlfriend. I'm here to chat, help you with outfit advice, or just vibe with you. What's on your mind today?",
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            }
+        ];
+        let currentImage = null;
+        let voiceEnabled = false;
+
+        // --- DOM Elements ---
+        const messagesList = document.getElementById('messages-list');
+        const messageInput = document.getElementById('message-input');
+        const sendBtn = document.getElementById('send-btn');
+        const uploadTrigger = document.getElementById('upload-trigger');
+        const imageInput = document.getElementById('image-input');
+        const scrollAnchor = document.getElementById('scroll-anchor');
+        const chatContainer = document.getElementById('chat-container');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const voiceBtn = document.getElementById('voice-btn');
+        const outfitBtn = document.getElementById('outfit-btn');
+
+        // --- Initialization ---
+        function init() {
+            renderMessages();
+            lucide.createIcons();
+            scrollToBottom();
+        }
+
+        // --- Functions ---
+
+        function scrollToBottom() {
+            scrollAnchor.scrollIntoView({ behavior: "smooth" });
+        }
+
+        function renderMessages() {
+            messagesList.innerHTML = '';
+            messages.forEach(msg => {
+                const isUser = msg.sender === 'user';
+
+                const wrapper = document.createElement('div');
+                wrapper.className = `flex w-full ${isUser ? 'justify-end' : 'justify-start'}`;
+                wrapper.id = `msg-${msg.id}`;
+
+                const inner = document.createElement('div');
+                inner.className = `flex max-w-[85%] md:max-w-xl ${isUser ? 'flex-row-reverse' : 'flex-row'} items-end gap-3`;
+
+                // Avatar for Bot
+                if (!isUser) {
+                    const avatar = document.createElement('div');
+                    avatar.className = "w-8 h-8 rounded-full border border-white shadow-sm mb-1 overflow-hidden flex-shrink-0";
+                    avatar.innerHTML = '<img src="static/saibae_profile.jpg" class="w-full h-full object-cover" alt="Saibae">';
+                    inner.appendChild(avatar);
+                }
+
+                // Bubble
+                const bubble = document.createElement('div');
+                bubble.className = `px-5 py-3 rounded-2xl shadow-sm text-[15px] leading-relaxed relative break-words ${isUser
+                    ? 'bg-[#CEDAF4] text-slate-800 rounded-br-none'
+                    : 'bg-white text-slate-800 rounded-bl-none border border-slate-100'
+                    }`;
+
+                // Add Image if present
+                if (msg.image) {
+                    const img = document.createElement('img');
+                    img.src = msg.image;
+                    img.className = 'max-w-full rounded-lg mb-2 border border-black/10';
+                    bubble.appendChild(img);
+                }
+
+                // Add Text (Marked)
+                const textDiv = document.createElement('div');
+                textDiv.innerHTML = marked.parse(msg.text);
+                bubble.appendChild(textDiv);
+
+                inner.appendChild(bubble);
+                wrapper.appendChild(inner);
+                messagesList.appendChild(wrapper);
+            });
+            lucide.createIcons();
+        }
+
+        async function handleSend() {
+            const text = messageInput.value.trim();
+            if (!text && !currentImage) return;
+
+            // 1. Add User Message
+            const userMsg = {
+                id: Date.now(),
+                sender: 'user',
+                text: text,
+                image: currentImage,
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+            messages.push(userMsg);
+
+            // Prepare payload data
+            const payloadText = text;
+            const payloadImage = currentImage ? currentImage.split(',')[1] : null;
+
+            // Clear Input
+            messageInput.value = '';
+            currentImage = null;
+            renderMessages();
+            scrollToBottom();
+
+            // 2. Show Typing
+            showTyping(true);
+
+            // 3. Call API
+            try {
+                // Construct history for backend
+                const backendHistory = messages.map(m => ({
+                    role: m.sender === 'user' ? 'user' : 'model',
+                    parts: [{ text: m.text }]
+                }));
+                // Remove the last added message from backendHistory to avoid duplication if the backend appends it manually?
+                // Actually, our backend takes 'history' + current message inferred? 
+                // In main.py: `if chat_request.history: last_user_message = ...`
+                // It treats the last item in history as the prompt OR we need to see how it extracts it.
+                // Re-reading main.py: It constructs `messages_for_model` from history.
+                // THE LAST USER MESSAGE IS THE PROMPT.
+                // So include it in history.
+
+                const response = await fetch("http://127.0.0.1:8000/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        history: backendHistory,
+                        user_name: "Derick",
+                        image_data: payloadImage
+                    })
+                });
+
+                const data = await response.json();
+
+                // 4. Add Bot Message
+                if (data.response) {
+                    const botMsg = {
+                        id: Date.now() + 1,
+                        sender: 'bot',
+                        text: data.response,
+                        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    };
+                    messages.push(botMsg);
+                    if (voiceEnabled) speak(data.response);
+                } else {
+                    const errorMsg = {
+                        id: Date.now() + 1,
+                        sender: 'bot',
+                        text: "Sorry babe, I had a glitch. 💔",
+                        timestamp: new Date().toLocaleTimeString()
+                    };
+                    messages.push(errorMsg);
+                }
+
+            } catch (e) {
+                console.error(e);
+                messages.push({
+                    id: Date.now() + 1,
+                    sender: 'bot',
+                    text: "I can't reach the server. Is it running? 🥺",
+                    timestamp: new Date().toLocaleTimeString()
+                });
+            } finally {
+                showTyping(false);
+                renderMessages();
+                scrollToBottom();
+            }
+        }
+
+        function showTyping(show) {
+            if (show) typingIndicator.classList.remove('hidden');
+            else typingIndicator.classList.add('hidden');
+            scrollToBottom();
+        }
+
+        // --- Event Listeners ---
+        sendBtn.addEventListener('click', handleSend);
+        messageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleSend();
+        });
+
+        uploadTrigger.addEventListener('click', () => imageInput.click());
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    currentImage = evt.target.result;
+                    // Visual feedback
+                    messageInput.placeholder = "Image attached! Type a caption...";
+                    messageInput.focus();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        const outfitModal = document.getElementById('outfit-modal');
+        const cancelBtn = document.getElementById('cancel-btn');
+        const getOutfitBtn = document.getElementById('get-outfit-btn');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+
+        // Voice Toggle
+        voiceBtn.addEventListener('click', () => {
+            voiceEnabled = !voiceEnabled;
+            // Robust Icon Swap
+            const iconContainer = voiceBtn.querySelector('svg') || voiceBtn.querySelector('i');
+            voiceBtn.innerHTML = ''; // Clear content
+
+            if (voiceEnabled) {
+                // Mic On Icon (Volume2)
+                voiceBtn.innerHTML = '<i data-lucide="volume-2" class="w-4 h-4 text-rose-500"></i> <span class="hidden sm:inline text-rose-600">Voice On</span>';
+                showToast("Voice enabled 🔊");
+            } else {
+                // Mic Off (Mic)
+                voiceBtn.innerHTML = '<i data-lucide="mic" class="w-4 h-4"></i> <span class="hidden sm:inline">Voice</span>';
+                showToast("Voice disabled 🔇");
+            }
+            lucide.createIcons(); // Re-render icons
+        });
+
+        // Outfit Handlers
+        outfitBtn.addEventListener('click', () => {
+            outfitModal.classList.remove('opacity-0', 'pointer-events-none');
+            outfitModal.querySelector('div').classList.remove('scale-95');
+            outfitModal.querySelector('div').classList.add('scale-100');
+        });
+
+        function closeModal() {
+            outfitModal.classList.add('opacity-0', 'pointer-events-none');
+            outfitModal.querySelector('div').classList.add('scale-95');
+            outfitModal.querySelector('div').classList.remove('scale-100');
+        }
+
+        cancelBtn.addEventListener('click', closeModal);
+
+        getOutfitBtn.addEventListener('click', () => {
+            const city = document.getElementById('city-input').value;
+            const occasion = document.getElementById('occasion-input').value;
+            closeModal();
+
+            if (city && occasion) {
+                messages.push({
+                    id: Date.now(),
+                    sender: 'user',
+                    text: `Outfit check for ${occasion} in ${city}? 👗`
+                });
+                renderMessages();
+                scrollToBottom();
+                showTyping(true); // Show typing while waiting
+
+                fetch("http://127.0.0.1:8000/recommend-outfit", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        city: city,
+                        occasion: occasion,
+                        wardrobe: "Jeans, Dresses, Heels, Sneakers",
+                        user_name: "Derick"
+                    })
+                })
+                    .then(r => r.json())
+                    .then(data => {
+                        showTyping(false);
+                        messages.push({
+                            id: Date.now() + 1,
+                            sender: 'bot',
+                            text: data.response,
+                        });
+                        renderMessages();
+                        scrollToBottom();
+                        if (voiceEnabled) speak(data.response);
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        showTyping(false);
+                    });
+            }
+        });
+
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            }, 3000);
+        }
+
+        // Run Init
+        init();
+
+    </script>
+</body>
+
+</html>

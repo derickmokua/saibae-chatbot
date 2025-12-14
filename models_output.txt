@@ -1,0 +1,38 @@
+Attempting to list available models for your API key...
+==================================================
+[FOUND] Available model: models/gemini-2.5-flash
+[FOUND] Available model: models/gemini-2.5-pro
+[FOUND] Available model: models/gemini-2.0-flash-exp
+[FOUND] Available model: models/gemini-2.0-flash
+[FOUND] Available model: models/gemini-2.0-flash-001
+[FOUND] Available model: models/gemini-2.0-flash-exp-image-generation
+[FOUND] Available model: models/gemini-2.0-flash-lite-001
+[FOUND] Available model: models/gemini-2.0-flash-lite
+[FOUND] Available model: models/gemini-2.0-flash-lite-preview-02-05
+[FOUND] Available model: models/gemini-2.0-flash-lite-preview
+[FOUND] Available model: models/gemini-exp-1206
+[FOUND] Available model: models/gemini-2.5-flash-preview-tts
+[FOUND] Available model: models/gemini-2.5-pro-preview-tts
+[FOUND] Available model: models/gemma-3-1b-it
+[FOUND] Available model: models/gemma-3-4b-it
+[FOUND] Available model: models/gemma-3-12b-it
+[FOUND] Available model: models/gemma-3-27b-it
+[FOUND] Available model: models/gemma-3n-e4b-it
+[FOUND] Available model: models/gemma-3n-e2b-it
+[FOUND] Available model: models/gemini-flash-latest
+[FOUND] Available model: models/gemini-flash-lite-latest
+[FOUND] Available model: models/gemini-pro-latest
+[FOUND] Available model: models/gemini-2.5-flash-lite
+[FOUND] Available model: models/gemini-2.5-flash-image-preview
+[FOUND] Available model: models/gemini-2.5-flash-image
+[FOUND] Available model: models/gemini-2.5-flash-preview-09-2025
+[FOUND] Available model: models/gemini-2.5-flash-lite-preview-09-2025
+[FOUND] Available model: models/gemini-3-pro-preview
+[FOUND] Available model: models/gemini-3-pro-image-preview
+[FOUND] Available model: models/nano-banana-pro-preview
+[FOUND] Available model: models/gemini-robotics-er-1.5-preview
+[FOUND] Available model: models/gemini-2.5-computer-use-preview-10-2025
+==================================================
+
+SUCCESS! Please copy one of the model names listed above (e.g., 'models/gemini-pro')
+and share it with me so we can update the main.py file.
